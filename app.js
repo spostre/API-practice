@@ -1,10 +1,10 @@
-// MockAPI Configuration - Replace with your actual MockAPI endpoint
-const API_URL = 'https://your-mockapi-endpoint.mockapi.io/tasks';
+// MockAPI
+const API_URL = '';
 
 // State
 let tasks = [];
 
-// DOM Elements (will be created dynamically)
+// DOM Elements
 let taskInput;
 let tasksContainer;
 
@@ -14,7 +14,7 @@ function init() {
     loadTasks();
 }
 
-// Create the entire DOM structure
+// Create the entire DOM structure (Render)
 function createAppStructure() {
     const app = document.getElementById('app');
 
@@ -55,20 +55,6 @@ function createAppStructure() {
     app.appendChild(tasksContainer);
 }
 
-// Load tasks from API
-async function loadTasks() {
-    try {
-        const response = await fetch(API_URL);
-        tasks = await response.json();
-        renderTasks();
-    } catch (error) {
-        console.error('Error loading tasks:', error);
-        // If API fails, work with local state
-        tasks = [];
-        renderTasks();
-    }
-}
-
 // Add new task
 async function addTask() {
     const taskText = taskInput.value.trim();
@@ -103,42 +89,6 @@ async function addTask() {
     }
 }
 
-// Toggle task completion
-async function toggleTask(id) {
-    const task = tasks.find(t => t.id == id);
-    if (!task) return;
-
-    task.completed = !task.completed;
-
-    try {
-        await fetch(`${API_URL}/${id}`, {
-            method: 'PUT',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify(task)
-        });
-        renderTasks();
-    } catch (error) {
-        console.error('Error updating task:', error);
-        renderTasks();
-    }
-}
-
-// Delete task
-async function deleteTask(id) {
-    try {
-        await fetch(`${API_URL}/${id}`, {
-            method: 'DELETE'
-        });
-        tasks = tasks.filter(t => t.id != id);
-        renderTasks();
-    } catch (error) {
-        console.error('Error deleting task:', error);
-        tasks = tasks.filter(t => t.id != id);
-        renderTasks();
-    }
-}
 
 // Render all tasks
 function renderTasks() {
@@ -150,44 +100,4 @@ function renderTasks() {
     });
 }
 
-// Create task element
-function createTaskElement(task) {
-    const taskItem = document.createElement('div');
-    taskItem.className = 'task-item';
-    if (task.completed) {
-        taskItem.classList.add('completed');
-    }
-
-    // Task text
-    const taskText = document.createElement('span');
-    taskText.className = 'task-text';
-    taskText.textContent = task.text;
-
-    // Actions container
-    const actionsContainer = document.createElement('div');
-    actionsContainer.className = 'task-actions';
-
-    // Complete button
-    const completeBtn = document.createElement('button');
-    completeBtn.className = 'action-btn complete-btn';
-    completeBtn.innerHTML = '✓';
-    completeBtn.addEventListener('click', () => toggleTask(task.id));
-
-    // Delete button
-    const deleteBtn = document.createElement('button');
-    deleteBtn.className = 'action-btn delete-btn';
-    deleteBtn.innerHTML = '🗑';
-    deleteBtn.addEventListener('click', () => deleteTask(task.id));
-
-    // Append elements
-    actionsContainer.appendChild(completeBtn);
-    actionsContainer.appendChild(deleteBtn);
-
-    taskItem.appendChild(taskText);
-    taskItem.appendChild(actionsContainer);
-
-    return taskItem;
-}
-
-// Start the app when DOM is ready
 document.addEventListener('DOMContentLoaded', init);
